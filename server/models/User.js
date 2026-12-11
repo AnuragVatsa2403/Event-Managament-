@@ -5,7 +5,7 @@ const userSchema= new mongoose.Schema(
     {
         name: {
             type: String,
-            length: 50,
+            maxLength: [50, 'Cannot exceed 50 characters'],
             required: true,
             trim: true,
         },
@@ -26,7 +26,7 @@ const userSchema= new mongoose.Schema(
     role: {
       type: String,
       enum: ['attendee', 'organizer', 'admin'],
-      default: 'user',
+      default: 'attendee',
     },
      isActive: {
       type: Boolean,
@@ -37,6 +37,8 @@ const userSchema= new mongoose.Schema(
         timestamps: true,
     }
 );
+
+userSchema.index({role: 1, isActive: 1});
 
 userSchema.pre('save', async function(next) {
     if(!this.isModified('password')) return next();
